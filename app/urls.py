@@ -1,7 +1,7 @@
-from django.urls import path
+from django.urls import path, re_path
+from django.views.static import serve
 from app import views
 from django.conf import settings
-from django.conf.urls.static import static
 urlpatterns = [
     # this is the class bassed  urls hit
     path('',views.ProductView.as_view(), name='home'),
@@ -21,4 +21,5 @@ urlpatterns = [
     path('login/', views.login, name='login'),
     path('registration/', views.customerregistration, name='customerregistration'),
     path('checkout/', views.checkout, name='checkout'),
-] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
+]
