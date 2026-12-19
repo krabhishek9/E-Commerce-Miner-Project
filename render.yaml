@@ -3,7 +3,7 @@ services:
     name: miner-project
     runtime: python
     buildCommand: ./build.sh
-    startCommand: gunicorn shoppinglyx.wsgi:application
+    startCommand: gunicorn shoppinglyx.wsgi:application --bind 0.0.0.0:$PORT
     envVars:
       - key: SECRET_KEY
         generateValue: true
