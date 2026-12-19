@@ -1,0 +1,89 @@
+{% extends 'app/base.html' %}
+{% load static %}
+{% block title %}Cart{% endblock title %}
+{% block main-content %}
+<div class="container my-5">
+ {% if messages %}
+  {% for message in messages %}
+  <div class="alert alert-{{message.tags|default:'success'}} alert-dismissible fade show" role="alert">
+   {{message}}
+   <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+  {% endfor %}
+ {% endif %}
+
+ <div class="cart-heading">
+  <div>
+   <span class="text-uppercase text-primary fw-bold small">Your selection</span>
+   <h1 class="mb-0">Shopping Cart</h1>
+  </div>
+  {% if cart_items %}
+  <a href="/" class="btn btn-outline-primary">Continue Shopping</a>
+  {% endif %}
+ </div>
+
+ {% if cart_items %}
+ <div class="row g-4">
+  <div class="col-lg-8">
+   <div class="cart-panel">
+    {% for item in cart_items %}
+    <div class="cart-item">
+     <a href="{% url 'product-detail' item.product.id %}" class="cart-image-link">
+      <img src="{{item.product.product_image.url}}" alt="{{item.product.title}}">
+     </a>
+     <div class="cart-item-details">
+      <span class="text-muted small">{{item.product.brand}}</span>
+      <h5><a href="{% url 'product-detail' item.product.id %}">{{item.product.title}}</a></h5>
+      <p class="text-muted small mb-3">{{item.product.description|truncatechars:90}}</p>
+      <div class="cart-actions">
+       <div class="quantity-control">
+        <form method="post" action="{% url 'cart-update' item.product.id %}">
+         {% csrf_token %}
+         <input type="hidden" name="action" value="decrease">
+         <button type="submit" aria-label="Decrease quantity"><i class="fas fa-minus"></i></button>
+        </form>
+        <span>{{item.quantity}}</span>
+        <form method="post" action="{% url 'cart-update' item.product.id %}">
+         {% csrf_token %}
+         <input type="hidden" name="action" value="increase">
+         <button type="submit" aria-label="Increase quantity"><i class="fas fa-plus"></i></button>
+        </form>
+       </div>
+       <form method="post" action="{% url 'cart-remove' item.product.id %}">
+        {% csrf_token %}
+        <button type="submit" class="remove-cart-item"><i class="fas fa-trash-alt me-1"></i> Remove</button>
+       </form>
+      </div>
+     </div>
+     <div class="cart-item-price">
+      <strong>Rs. {{item.line_total|floatformat:0}}</strong>
+      {% if item.quantity > 1 %}
+      <small>Rs. {{item.product.discounted_price|floatformat:0}} each</small>
+      {% endif %}
+     </div>
+    </div>
+    {% endfor %}
+   </div>
+  </div>
+  <div class="col-lg-4">
+   <div class="order-summary">
+    <h4>Order Summary</h4>
+    <div class="summary-row"><span>Subtotal</span><strong>Rs. {{amount|floatformat:0}}</strong></div>
+    <div class="summary-row"><span>Shipping</span><strong>{% if shipping %}Rs. {{shipping|floatformat:0}}{% else %}Free{% endif %}</strong></div>
+    <hr>
+    <div class="summary-row summary-total"><span>Total</span><strong>Rs. {{total|floatformat:0}}</strong></div>
+    <a href="{% url 'checkout' %}" class="btn checkout-btn w-100">Proceed to Checkout</a>
+    <div class="secure-note"><i class="fas fa-lock me-2"></i>Secure checkout</div>
+   </div>
+  </div>
+ </div>
+ {% else %}
+ <div class="empty-cart">
+  <div class="empty-cart-icon"><i class="fas fa-shopping-bag"></i></div>
+  <h2>Your cart is empty</h2>
+  <p>Looks like you haven't added any products yet.</p>
+  <a href="/" class="btn btn-primary px-4">Start Shopping</a>
+ </div>
+ {% endif %}
+</div>
+{% endblock main-content %}

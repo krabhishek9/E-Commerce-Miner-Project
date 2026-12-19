@@ -1,0 +1,169 @@
+{% extends 'app/base.html' %}
+{% load static %}
+{% load custom_filters %}
+{% block title %}Mobile Zone{% endblock title %}
+{% block main-content %}
+<div class="container my-5">
+ <div class="row">
+  <div class="col-sm-3">
+   <div class="card mb-4">
+     <div class="card-header bg-primary text-white">
+       <h4 class="mb-0">Browse By Brand</h4>
+     </div>
+     <div class="list-group list-group-flush">
+       <a href="{% url 'mobile' %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center {% if not brand %}active{% endif %}">
+         All Mobiles
+         <span class="badge bg-primary rounded-pill">{{mobiles|length}}</span>
+       </a>
+       <a href="{% url 'mobiledata' 'Redmi' %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center {% if brand == 'Redmi' %}active{% endif %}">
+         Redmi
+         <span class="badge bg-danger rounded-pill">{{mobiles|length}}</span>
+       </a>
+       <a href="{% url 'mobiledata' 'Samsung' %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center {% if brand == 'Samsung' %}active{% endif %}">
+         Samsung
+         <span class="badge bg-primary rounded-pill">{{mobiles|length}}</span>
+       </a>
+     </div>
+   </div>
+
+   <!-- Featured Products Section -->
+   <div class="card mb-4">
+     <div class="card-header bg-success text-white">
+       <h4 class="mb-0">Featured Products</h4>
+     </div>
+     <div class="card-body p-0">
+       <div class="list-group list-group-flush">
+         {% for product in mobiles|slice:":3" %}
+         <a href="{% url 'product-detail' product.id %}" class="list-group-item list-group-item-action">
+           <div class="d-flex align-items-center">
+             <img src="{{product.product_image.url}}" alt="{{product.title}}" class="img-fluid" style="width: 50px; height: 50px; object-fit: contain;">
+             <div class="ms-3">
+               <h6 class="mb-0">{{product.title|truncatechars:20}}</h6>
+               <small class="text-danger">Rs. {{product.discounted_price}}</small>
+             </div>
+           </div>
+         </a>
+         {% endfor %}
+       </div>
+     </div>
+   </div>
+  </div>
+  <div class="col-sm-9">
+    <!-- Brand Header -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'mobile' %}">Mobiles</a></li>
+            {% if brand %}
+            <li class="breadcrumb-item active" aria-current="page">{{brand}}</li>
+            {% endif %}
+          </ol>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Products Grid -->
+    <div class="row">
+      {% if brand == 'Samsung' %}
+      <!-- Samsung Featured Banner -->
+      <div class="col-12 mb-4">
+        <div class="card bg-dark text-white">
+          <div class="card-img-overlay d-flex align-items-center">
+            <div class="container">
+              <h2 class="card-title">Samsung Phones</h2>
+              <p class="card-text">Discover the latest Samsung innovations</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% elif brand == 'Redmi' %}
+      <!-- Redmi Featured Banner -->
+      <div class="col-12 mb-4">
+        <div class="card bg-danger text-white">
+          <div class="card-img-overlay d-flex align-items-center">
+            <div class="container">
+              <h2 class="card-title">Redmi Phones</h2>
+              <p class="card-text">Innovation for everyone</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Products List -->
+      {% for product in mobiles %}
+      <div class="col-sm-6 col-md-4 mb-4">
+        <div class="card h-100 product-card">
+          <a href="{% url 'product-detail' product.id %}" class="text-decoration-none text-dark">
+            <img src="{{product.product_image.url}}" alt="{{product.title}}" class="card-img-top p-3" style="height: 250px; object-fit: contain;">
+            <div class="card-body text-center">
+              <h5 class="card-title fw-bold">{{product.title}}</h5>
+              <p class="card-text mb-0">
+                <span class="fs-5 fw-bold text-danger">Rs. {{product.discounted_price}}</span>
+                {% if product.selling_price != product.discounted_price %}
+                <small class="text-muted text-decoration-line-through ms-2">Rs. {{product.selling_price}}</small>
+                {% endif %}
+              </p>
+              <div class="mt-2">
+                <span class="badge bg-success">In Stock</span>
+                {% if product.discounted_price < product.selling_price %}
+                <span class="badge bg-danger">
+                  {{ product.selling_price|discount_percentage:product.discounted_price }}% OFF
+                </span>
+                {% endif %}
+              </div>
+            </div>
+          </a>
+          <div class="card-footer bg-white border-top-0 text-center">
+            <a href="{% url 'product-detail' product.id %}" class="btn btn-sm btn-primary">View Details</a>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12 text-center py-5">
+        <h3>No products found</h3>
+        <p>Try different filters or check back later</p>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Bottom Banners -->
+    <div class="row mt-4">
+      <div class="col-md-6 mb-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <h5 class="card-title">Latest Phones</h5>
+            <p class="card-text">Check out our newest arrivals with amazing features!</p>
+            <a href="{% url 'mobile' %}" class="btn btn-outline-primary">View All</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 mb-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <h5 class="card-title">Special Offers</h5>
+            <p class="card-text">Great deals on selected smartphones!</p>
+            <a href="#" class="btn btn-outline-danger">View Offers</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add custom CSS for product cards -->
+<style>
+  .product-card {
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  }
+  .badge {
+    font-size: 0.8rem;
+  }
+</style>
+{% endblock main-content %}
